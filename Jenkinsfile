@@ -47,17 +47,15 @@ pipeline {
             steps {
                 echo "==> Ejecutando escaneo automatizado con OWASP ZAP contra ${TARGET_URL}..."
                 sh '''
-                    mkdir -p ${ZAP_REPORT_DIR}
-                    chmod 777 ${ZAP_REPORT_DIR}
-
-                    # Nota: zap-baseline.py suele devolver código de salida distinto de 0 si encuentra alertas;
-                    # usamos '|| true' para no cortar el pipeline mientras documentamos vulnerabilidades.
+                    mkdir -p ${ZAP_REPORT_DIR} zap-reports
+                    chmod 777 ${ZAP_REPORT_DIR} zap-reports
                     docker run --rm \
                         --add-host=host.docker.internal:host-gateway \
                         -v ${ZAP_REPORT_DIR}:/zap/wrk/:rw \
                         ghcr.io/zaproxy/zaproxy:stable \
                         zap-baseline.py -t ${TARGET_URL} -r zap_report.html -J zap_report.json || true
 
+                    cp ${ZAP_REPORT_DIR}/* zap-reports/ 2>/dev/null || true
                     ls -lh ${ZAP_REPORT_DIR}
                 '''
             }
